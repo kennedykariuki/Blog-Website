@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Article page | {{ article.title }}
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <li>
+            <h4>{{ article_details.title }}</h4>
+            <span> By {{ article_details.author.member.first_name }} {{ article_details.author.member.last_name }}</span>
+            {% if user.is_authenticated %} 
+                {% if article_details.author.id == user.id %}
+                    <small>
+                        <a href="{% url 'update_post' article_details.pk%}">Edit</a>
+                        <a href="{% url 'delete_post' article_details.pk%}">Delete Post!?</a>
+                    </small>
+                {% endif %}
+            {% endif %}
+            <br>
+            {{ article_details.body }}
+            <div>
+                <small>Written by: {{ article_details.author.username }}</small>
+            </div>
+            <div>
+                <small>Written on: {{ article_details.publication_date }}</small>
+            </div>
+            
+        </li>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+
+        <br><br><br>
+        <hr>
+        <br>
+
+        <form action="{% url 'like_post' article_details.pk %}" method="POST">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit" >Like</button> - {{ total_likes }} likes
+        </form>
+    </div>
+
+
+{% endblock %}

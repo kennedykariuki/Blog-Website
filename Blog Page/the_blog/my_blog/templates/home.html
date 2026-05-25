@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h3>Post</h3>
+
+    <ul>
+        {% for article in articles %}
+        <li>
+            <a href="{% url 'article_details' article.pk %}">{{ article.title }}</a> - 
+            <a href="{% url 'category' article.category %}">{{ article.category }}</a> -
+            <span> By {{ article.author.member.first_name }} {{ article.author.member.last_name }}</span>
+            {% if user.is_authenticated %} 
+                <small>
+                    <a href="{% url 'update_post' article.pk%}">Edit</a>
+                    <a href="{% url 'delete_post' article.pk%}">Delete Post!?</a>
+                </small>
+            {% endif %}
+            <br>
+            {{ article.snippet }}
+            <!-- {{ article.body|slice:":200" }} -->
+            <br>
+            <small>Written by: {{ article.author.username }}</small>
+        </li>
+        {% endfor %}
+    </ul>
+    
+
+</div>
+{% endblock %}

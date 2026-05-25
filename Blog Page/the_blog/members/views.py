@@ -1,0 +1,63 @@
+# members/views.py
+from django.shortcuts import render, redirect , get_object_or_404
+from django.contrib.auth import login as auth_login
+from django.contrib.auth import logout as auth_logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.decorators import login_required
+from members.forms import RegisterForm, UpdateUserForm, UpdateMemberForm
+from members.models import Member
+
+def register(request):
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            Member.objects.create(
+                user=user,
+                first_name=form.cleaned_data['first_name'],
+                last_name=form.cleaned_data['last_name']
+            )
+            auth_login(request, user)
+            return redirect("login")
+    else:
+        form = RegisterForm()
+    context = {
+        "form": form
+    }
+    return render(request, "register.html", context)
+
+def login(request):
+    if request.method == "POST":
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            auth_login(request, user)
+            return redirect("home")
+    else:
+        form = AuthenticationForm()
+    context = {
+        "form": form
+    }
+    return render(request, "login.html", context)
+
+def logout(request):
+    auth_logout(request)
+    return redirect("login")
+
+def edit_profile(request):
+    user = request.user
+    member = get_object_or_404(Member, user = user) 
+    if request.method == "POST":
+        user_form = UpdateUserForm(request.POST, instance = user)
+        member_form = UpdateMemberForm(request.POST , instance = member)
+        if user_form.is_valid() and member_form.is_valid() :
+            user_form.save()
+            member_form.save()
+    else:
+        user_form = UpdateUserForm( instance = user )
+        member_form = UpdateMemberForm( instance = member)
+    context = {
+        "user_form":user_form,
+        "member_form":member_form
+    }
+    return render(request, "edit_profile.html", context)
