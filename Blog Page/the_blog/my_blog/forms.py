@@ -9,7 +9,9 @@ class PostForm(forms.ModelForm):
             # "author",
             "category",
             "body",
-            "snippet"
+            "snippet",
+            "header_image"
+
         ]
         widgets = {
             'title': forms.TextInput(attrs = { 'class' : 'form-control' , 'placeholder':'Enter your title'}),

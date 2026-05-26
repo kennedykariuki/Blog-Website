@@ -2,7 +2,7 @@
 from django.shortcuts import render, redirect , get_object_or_404
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.contrib.auth.decorators import login_required
 from members.forms import RegisterForm, UpdateUserForm, UpdateMemberForm
 from members.models import Member
@@ -61,3 +61,23 @@ def edit_profile(request):
         "member_form":member_form
     }
     return render(request, "edit_profile.html", context)
+
+@login_required
+def change_password(request):
+    user = request.user
+    data = request.POST
+    if request.method == "POST":
+        form = PasswordChangeForm(user = user , data = data)
+        if form.is_valid():
+            form.save()
+            return redirect("password_success")
+    else:
+        form = PasswordChangeForm( user = user )
+    context = {
+        "form":form
+    }
+    return render(request, "change_password.html", context)
+
+def password_success(request):
+    context = {}
+    return render(request, "password_success.html", context)

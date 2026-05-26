@@ -11,6 +11,7 @@ class Category(models.Model):
     
 class Article(models.Model):
     title = models.CharField(max_length= 255)
+    header_image = models.ImageField(null = True, blank = True, upload_to = "upload/product" )
     author = models.ForeignKey(User , on_delete = models.CASCADE)
     body = models.TextField()
     category = models.ForeignKey(Category, on_delete = models.SET_NULL , null = True )
@@ -23,3 +24,11 @@ class Article(models.Model):
 
     def __str__(self):
         return self.title + " | " + str(self.author)
+    
+    @property
+    def imageURL (self):
+        try:
+            url = self.header_image.url
+        except:
+            url = ""
+        return url

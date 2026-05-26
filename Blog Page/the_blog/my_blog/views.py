@@ -27,7 +27,7 @@ def get_context_data(self, *args , **kwargs):
     return context
 
 def article_details(request, pk):
-    article_details = Article.objects.get( id = pk)
+    article_details = get_object_or_404(Article, id=pk)
     total_likes = article_details.total_likes()
     members = Member.objects.all()
     cat_menu = Category.objects.all()
@@ -43,7 +43,7 @@ def article_details(request, pk):
 def add_post(request):
     cat_menu = Category.objects.all()
     if request.method == "POST":
-        form = PostForm(request.POST)
+        form = PostForm(request.POST, request.FILES)
         if form.is_valid():
             article = form.save(commit=False)
             article.author = request.user

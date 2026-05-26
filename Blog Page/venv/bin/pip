@@ -1,5 +1,5 @@
 #!/bin/sh
-'''exec' "/home/user/Documents/Blog-main/Blog Page/venv/bin/python3" "$0" "$@"
+'''exec' "/home/user/Documents/GitHub/Blog/Blog Page/venv/bin/python3" "$0" "$@"
 ' '''
 # -*- coding: utf-8 -*-
 import re
