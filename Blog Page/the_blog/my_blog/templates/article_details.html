@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% load static %}
+
 {% block title %}
     Article page | {{ article.title }}
 {% endblock %}
@@ -39,6 +41,74 @@
             {% csrf_token %}
             <button class="btn btn-primary" type="submit" >Like</button> - {{ total_likes }} likes
         </form>
+        <br><br>
+
+        <h3>Comments...</h3>
+        <hr>
+        <br>
+
+        {% if not article_details.comments.all %}
+            <div>
+                <span>No comments yet...
+                    <a href="#">Add One</a>
+                </span>
+            </div>
+        {% else %}
+            {% for comment in article_details.comments.all %}
+                <div class="container">
+                    <strong>{{ comment.name }} - {{ comment.date_added }}</strong>
+                    <br>
+                    <div>
+                        {{ comment.body }}
+                    </div>
+                    <br>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <br><br>
+        <hr>
+
+        <!-- Author Profile -->
+        <h3>Author Profile</h3>
+        <div class="card mb-3">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    {% if article_details.author.profile.ProfilePictureURL %}
+                        <img src="{{ article_details.author.profile.ProfilePictureURL }}" width = "200px" height="200px" class="rounded-circle img-fluid " alt="...">
+                    {% else %}
+                        <img src="{% static 'images/default_profile.jpeg' %}" width = "200px" height="200px" class="img-fluid rounded-circle" alt="...">
+                    {% endif %}
+                </div>
+                <div class="col-md-10">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ article_details.author.member.first_name }} {{ article_details.author.member.last_name }}</h5>
+                        <p class="small text-muted">
+                            <a href="{% url 'display_profile' article_details.author.profile.id %}">Profile Page</a>
+                            {% if article_details.author.profile.your_website_url %}
+                                <a href="{{ article_details.author.profile.your_website_url }}">Website  </a>|
+                            {% endif %}
+                            {% if article_details.author.profile.facebook_url %}
+                                <a href="{{ article_details.author.profile.facebook_url }}">Facebook  </a>|
+                            {% endif %}
+                            {% if article_details.author.profile.instagram_url %}
+                                <a href="{{ article_details.author.profile.instagram_url }}">Instagram </a> |
+                            {% endif %}
+                            {% if article_details.author.profile.twitter_url %}
+                                <a href="{{ article_details.author.profile.twitter_url }}">Twitter </a>|
+                            {% endif %}
+                            {% if article_details.author.profile.github_url %}
+                                <a href="{{ article_details.author.profile.github_url }}">GitHub</a>
+                            {% endif %}
+                        </p>
+                        <p class="card-text">{{ article_details.author.profile.bio }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
     </div>
 
 

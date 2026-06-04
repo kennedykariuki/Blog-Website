@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h3>User Profile...</h3>
+
+    <div class="container">
+        <!-- Author Profile -->
+        <div class="card mb-3">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    {% if profile.ProfilePictureURL %}
+                        <img src="{{ profile.ProfilePictureURL }}" width = "200px" height="200px" class="rounded-circle img-fluid " alt="...">
+                    {% else %}
+                        <img src="{% static 'images/default_profile.jpeg' %}" width = "200px" height="200px" class="img-fluid rounded-circle" alt="...">
+                    {% endif %}
+                </div>
+                <div class="col-md-10">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ profile.user.member.first_name }} {{ profile.user.member.last_name }} - Profile Page</h5>
+                        <p class="small text-muted">
+                            {% if profile.your_website_url %}
+                                <a href="{{ profile.your_website_url }}">Website  </a>|
+                            {% endif %}
+                            {% if profile.facebook_url %}
+                                <a href="{{ profile.facebook_url }}">Facebook  </a>|
+                            {% endif %}
+                            {% if profile.instagram_url %}
+                                <a href="{{ profile.instagram_url }}">Instagram </a> |
+                            {% endif %}
+                            {% if profile.twitter_url %}
+                                <a href="{{ profile.twitter_url }}">Twitter </a>|
+                            {% endif %}
+                            {% if profile.github_url %}
+                                <a href="{{ profile.github_url }}">GitHub</a>
+                            {% endif %}
+                        </p>
+                        <p class="card-text">{{ profile.bio }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from my_blog.models import Article, Category
+from my_blog.models import Article, Category , Profile
 from members.models import Member
 from my_blog.forms import PostForm, UpdateForm
 
@@ -12,10 +12,13 @@ def home(request):
     articles = Article.objects.all().order_by("-publication_date")
     members = Member.objects.all()
     cat_menu = Category.objects.all()
+    user = request.user
+    
     context = {
         "articles":articles,
         "members":members,
-        "cat_menu":cat_menu
+        "cat_menu":cat_menu,
+        "user":user,
     }
     return render(request, "home.html", context)
 
@@ -35,7 +38,7 @@ def article_details(request, pk):
         "article_details":article_details,
         "members":members,
         "cat_menu":cat_menu,
-        "total_likes":total_likes
+        "total_likes":total_likes,
     }
     return render(request, "article_details.html", context)
 

@@ -4,8 +4,9 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.contrib.auth.decorators import login_required
-from members.forms import RegisterForm, UpdateUserForm, UpdateMemberForm
+from members.forms import RegisterForm, UpdateUserForm, UpdateMemberForm, EditProfileForm , CreateProfileForm
 from members.models import Member
+from my_blog.models import Profile
 
 def register(request):
     if request.method == "POST":
@@ -44,7 +45,7 @@ def logout(request):
     auth_logout(request)
     return redirect("login")
 
-def edit_profile(request):
+def edit_user_details(request):
     user = request.user
     member = get_object_or_404(Member, user = user) 
     if request.method == "POST":
@@ -60,7 +61,7 @@ def edit_profile(request):
         "user_form":user_form,
         "member_form":member_form
     }
-    return render(request, "edit_profile.html", context)
+    return render(request, "edit_user_details.html", context)
 
 @login_required
 def change_password(request):
@@ -81,3 +82,45 @@ def change_password(request):
 def password_success(request):
     context = {}
     return render(request, "password_success.html", context)
+
+def create_profile(request):
+    user = request.user
+    if request.method == "POST":
+        form = CreateProfileForm(request.POST, request.FILES)
+        if form.is_valid():
+            profile = form.save(commit=False)  # Don't save to DB yet
+            profile.user = user  # Assign the current logged-in user
+            profile.save()  # Now save to DB
+            return redirect("home")
+    else:
+        form = CreateProfileForm()
+    context = {
+        "form":form,
+        "user":user
+    }
+    return render(request, "create_profile.html", context)
+
+def display_profile(request, pk):
+    profile = get_object_or_404(Profile, id=pk)
+    context = {
+        "profile":profile,
+    }
+    return render(request, "display_profile.html", context)
+
+@login_required
+def edit_profile(request):
+    user = request.user
+    profile = get_object_or_404(Profile, user=user)
+    if request.method == "POST":
+        form = EditProfileForm(request.POST, request.FILES, instance = profile )
+        if form.is_valid():
+            form.save()
+            return redirect("display_profile", pk = profile.id)
+    else:
+        form = EditProfileForm( instance = profile )
+    context = {
+        "form":form,
+        "user":user,
+        "profile":profile
+    }
+    return render(request, "edit_profile.html", context)
