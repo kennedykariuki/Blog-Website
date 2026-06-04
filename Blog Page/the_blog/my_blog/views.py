@@ -69,7 +69,7 @@ def update_post(request, pk):
         form = UpdateForm(request.POST, instance=article)
         if form.is_valid():
             form.save()
-            return redirect("home")
+            return redirect("article_details", pk = pk)
     else:
         form = UpdateForm(instance=article)
     context = {

@@ -6,19 +6,268 @@
 
 {% block content %}
 
-<h3>Add Blog Post</h3>
+<div class="add-post-container">
+    <!-- Reddit-style Header -->
+    <div class="subreddit-header">
+        <div class="subreddit-icon">📝</div>
+        <div class="subreddit-info">
+            <h1 class="subreddit-name">Create a Post</h1>
+            <div class="subreddit-stats">Share your thoughts with the community</div>
+        </div>
+    </div>
 
-<div class="container-fluid">
-    <form action="" method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-
-        <button class="btn btn-secondary" type="submit">Post Blog</button>
-    </form>
-    <!-- <script>
-        var name="{{ user.username }}";
-        document.getElementById("elder").value = name;
-    </script> -->
-
+    <!-- Reddit-style Form Card -->
+    <div class="reddit-form-card">
+        <form action="" method="POST" enctype="multipart/form-data" class="reddit-post-form">
+            {% csrf_token %}
+            
+            <div class="form-fields-wrapper">
+                {{ form.as_p }}
+            </div>
+            
+            <div class="form-actions">
+                <button class="submit-btn" type="submit">
+                    ✨ Post Blog
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
+
+<style>
+    /* ============================================
+       REDDIT-STYLE ADD BLOG POST PAGE
+       Light Blue Primary Color (#4F9AFF)
+       No extra links added - preserves original functionality
+    ============================================ */
+    
+    :root {
+        --reddit-bg: #DAE0E6;
+        --card-white: #FFFFFF;
+        --light-blue: #4F9AFF;
+        --light-blue-hover: #2A7FEA;
+        --text-dark: #1A1A1B;
+        --text-muted: #787C7E;
+        --border-light: #EDEFF1;
+        --input-bg: #FCFCFD;
+    }
+    
+    body {
+        background-color: var(--reddit-bg);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    
+    .add-post-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    /* Reddit-style Subreddit Header */
+    .subreddit-header {
+        background: linear-gradient(135deg, var(--card-white) 0%, #F8FAFD 100%);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--border-light);
+    }
+    
+    .subreddit-icon {
+        font-size: 3rem;
+        background: var(--light-blue);
+        color: white;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(79, 154, 255, 0.3);
+    }
+    
+    .subreddit-name {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin: 0 0 0.25rem 0;
+        letter-spacing: -0.3px;
+    }
+    
+    .subreddit-stats {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+    
+    /* Reddit-style Form Card */
+    .reddit-form-card {
+        background: var(--card-white);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--border-light);
+        transition: box-shadow 0.2s;
+    }
+    
+    .reddit-form-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    
+    /* Style Django form fields (form.as_p) */
+    .form-fields-wrapper p {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-fields-wrapper label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+    }
+    
+    .form-fields-wrapper input,
+    .form-fields-wrapper textarea,
+    .form-fields-wrapper select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-family: inherit;
+        background-color: var(--input-bg);
+        transition: all 0.15s;
+        box-sizing: border-box;
+    }
+    
+    .form-fields-wrapper input:focus,
+    .form-fields-wrapper textarea:focus,
+    .form-fields-wrapper select:focus {
+        outline: none;
+        border-color: var(--light-blue);
+        box-shadow: 0 0 0 3px rgba(79, 154, 255, 0.1);
+    }
+    
+    .form-fields-wrapper input[type="file"] {
+        padding: 0.5rem;
+        background-color: var(--input-bg);
+    }
+    
+    .form-fields-wrapper textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+    
+    /* Help text styling */
+    .form-fields-wrapper .helptext {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 0.3rem;
+    }
+    
+    /* Error messages */
+    .form-fields-wrapper .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.3rem 0 0 0;
+    }
+    
+    .form-fields-wrapper .errorlist li {
+        color: #FF4500;
+        font-size: 0.75rem;
+        background: #FFF0ED;
+        padding: 0.3rem 0.6rem;
+        border-radius: 8px;
+        display: inline-block;
+    }
+    
+    /* Submit Button */
+    .form-actions {
+        margin-top: 1.5rem;
+        text-align: right;
+    }
+    
+    .submit-btn {
+        background-color: var(--light-blue);
+        color: white;
+        border: none;
+        border-radius: 32px;
+        padding: 0.7rem 2rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .submit-btn:hover {
+        background-color: var(--light-blue-hover);
+        transform: scale(1.02);
+    }
+    
+    .submit-btn:active {
+        transform: scale(0.98);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .add-post-container {
+            margin: 1rem auto;
+        }
+        
+        .subreddit-header {
+            flex-direction: column;
+            text-align: center;
+            padding: 1rem;
+        }
+        
+        .subreddit-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 2rem;
+        }
+        
+        .subreddit-name {
+            font-size: 1.3rem;
+        }
+        
+        .reddit-form-card {
+            padding: 1rem;
+        }
+        
+        .form-actions {
+            text-align: center;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    
+    /* Additional styling for specific input types */
+    .form-fields-wrapper input[type="checkbox"],
+    .form-fields-wrapper input[type="radio"] {
+        width: auto;
+        margin-right: 0.5rem;
+    }
+    
+    .form-fields-wrapper .form-check-label {
+        display: inline;
+    }
+    
+    /* Placeholder styling */
+    .form-fields-wrapper input::placeholder,
+    .form-fields-wrapper textarea::placeholder {
+        color: #B0B3B8;
+        font-size: 0.85rem;
+    }
+</style>
+
 {% endblock %}

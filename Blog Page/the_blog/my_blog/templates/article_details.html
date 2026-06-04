@@ -7,118 +7,620 @@
 {% endblock %}
 
 {% block content %}
-    <div class="container">
-        <li>
-            <h4>{{ article_details.title }}</h4>
-            <span> By {{ article_details.author.member.first_name }} {{ article_details.author.member.last_name }}</span>
-            {% if user.is_authenticated %} 
-                {% if article_details.author.id == user.id %}
-                    <small>
-                        <a href="{% url 'update_post' article_details.pk%}">Edit</a>
-                        <a href="{% url 'delete_post' article_details.pk%}">Delete Post!?</a>
-                    </small>
-                {% endif %}
-            {% endif %}
-            <br>
-            <img src="{{ article_details.imageURL }}">
-            <br>
-            {{ article_details.body }}
-            <div>
-                <small>Written by: {{ article_details.author.username }}</small>
-            </div>
-            <div>
-                <small>Written on: {{ article_details.publication_date }}</small>
+    <div class="container article-container">
+        <!-- Reddit-style Article Card -->
+        <div class="reddit-article-card">
+            <div class="vote-sidebar">
+                <div class="vote-arrow up">▲</div>
+                <div class="vote-count">{{ total_likes }}</div>
+                <div class="vote-arrow down">▼</div>
             </div>
             
-        </li>
-        <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
-
-        <br><br><br>
-        <hr>
-        <br>
-
-        <form action="{% url 'like_post' article_details.pk %}" method="POST">
-            {% csrf_token %}
-            <button class="btn btn-primary" type="submit" >Like</button> - {{ total_likes }} likes
-        </form>
-        <br><br>
-
-        <hr>
-
-        <br><br>
-        <a href="{% url 'add_comment' article_details.pk %}">Add A Comment</a>
-        <hr>
-
-        <!-- Author Profile -->
-        <h3>Author Profile</h3>
-        <div class="card mb-3">
-            <div class="row g-0">
-                <div class="col-md-4">
-                    {% if article_details.author.profile.ProfilePictureURL %}
-                        <img src="{{ article_details.author.profile.ProfilePictureURL }}" width = "200px" height="200px" class="rounded-circle img-fluid " alt="...">
-                    {% else %}
-                        <img src="{% static 'images/default_profile.jpeg' %}" width = "200px" height="200px" class="img-fluid rounded-circle" alt="...">
+            <div class="article-main-content">
+                <div class="post-meta-header">
+                    <span class="category-tag">r/blogpost</span>
+                    <span class="author-info">Posted by <strong>{{ article_details.author.member.first_name }} {{ article_details.author.member.last_name }}</strong></span>
+                    <span class="post-date">• {{ article_details.publication_date }}</span>
+                    {% if user.is_authenticated %} 
+                        {% if article_details.author.id == user.id %}
+                            <span class="action-links">
+                                <a href="{% url 'update_post' article_details.pk%}" class="edit-link">✏️ Edit</a>
+                                <a href="{% url 'delete_post' article_details.pk%}" class="delete-link">🗑️ Delete</a>
+                            </span>
+                        {% endif %}
                     {% endif %}
                 </div>
-                <div class="col-md-10">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ article_details.author.member.first_name }} {{ article_details.author.member.last_name }}</h5>
-                        <p class="small text-muted">
-                            <a href="{% url 'display_profile' article_details.author.profile.id %}">Profile Page</a>
-                            {% if article_details.author.profile.your_website_url %}
-                                <a href="{{ article_details.author.profile.your_website_url }}">Website  </a>|
-                            {% endif %}
-                            {% if article_details.author.profile.facebook_url %}
-                                <a href="{{ article_details.author.profile.facebook_url }}">Facebook  </a>|
-                            {% endif %}
-                            {% if article_details.author.profile.instagram_url %}
-                                <a href="{{ article_details.author.profile.instagram_url }}">Instagram </a> |
-                            {% endif %}
-                            {% if article_details.author.profile.twitter_url %}
-                                <a href="{{ article_details.author.profile.twitter_url }}">Twitter </a>|
-                            {% endif %}
-                            {% if article_details.author.profile.github_url %}
-                                <a href="{{ article_details.author.profile.github_url }}">GitHub</a>
-                            {% endif %}
-                        </p>
-                        <p class="card-text">{{ article_details.author.profile.bio }}</p>
+                
+                <h1 class="article-title">{{ article_details.title }}</h1>
+                
+                {% if article_details.imageURL %}
+                    <div class="article-image-wrapper">
+                        <img src="{{ article_details.imageURL }}" class="article-image" alt="{{ article_details.title }}">
                     </div>
+                {% endif %}
+                
+                <div class="article-body">
+                    {{ article_details.body|linebreaks }}
+                </div>
+                
+                <div class="post-footer-info">
+                    <span class="written-by">✍️ Written by: {{ article_details.author.username }}</span>
+                    <span class="written-date">📅 Written on: {{ article_details.publication_date }}</span>
                 </div>
             </div>
         </div>
-
-        <h3>Comments...</h3>
-        <hr>
-        <br>
-        <a href="{% url 'add_comment' article_details.pk %}">Add A Comment</a>
-        <br>
-        <br>
-
-        {% if not article_details.comments.all %}
-            <div>
-                <strong>No comments yet.... Stary a conversation here..</strong>
+        
+        <!-- Back Button -->
+        <div class="back-button-wrapper">
+            <a href="{% url 'home' %}" class="back-home-btn">← Back to Home</a>
+        </div>
+        
+        <!-- Combined Container: Like Button (Left) + Comment Link (Right) -->
+        <div class="action-bar-container">
+            <!-- Like Button - Left Side -->
+            <div class="like-wrapper">
+                <form action="{% url 'like_post' article_details.pk %}" method="POST" class="like-form">
+                    {% csrf_token %}
+                    <button type="submit" class="like-btn">
+                        ❤️ Like
+                    </button>
+                    <span class="like-count">{{ total_likes }} likes</span>
+                </form>
             </div>
-        {% else %}
-            {% for comment in article_details.comments.all %}
-                <div class="container">
-                    <strong>{{ comment.name }} - {{ comment.date_added }}</strong>
-                    <br>
-                    <div>
-                        {{ comment.body }}
-                    </div>
-                    <br>
+            
+            <!-- Comment Link - Right Side -->
+            <div class="comment-wrapper">
+                <a href="{% url 'add_comment' article_details.pk %}" class="comment-action-btn">
+                    💬 Add A Comment
+                </a>
+            </div>
+        </div>
+        
+        <!-- Author Profile Section (Reddit-style User Card) -->
+        <div class="author-profile-section card-style">
+            <h3 class="section-title">👤 About the Author</h3>
+            <div class="author-profile-card">
+                <div class="author-avatar">
+                    {% if article_details.author.profile.ProfilePictureURL %}
+                        <img src="{{ article_details.author.profile.ProfilePictureURL }}" class="profile-avatar-img" alt="Profile Picture">
+                    {% else %}
+                        <img src="{% static 'images/default_profile.jpeg' %}" class="profile-avatar-img" alt="Default Profile">
+                    {% endif %}
                 </div>
-            {% endfor %}
-        {% endif %}
-
-        <br>        
-        <a href="{% url 'add_comment' article_details.pk %}">Add A Comment</a>
-        <br><br>
-
-
-
-
+                <div class="author-details">
+                    <h4 class="author-name">{{ article_details.author.member.first_name }} {{ article_details.author.member.last_name }}</h4>
+                    <div class="author-social-links">
+                        <a href="{% url 'display_profile' article_details.author.profile.id %}" class="profile-link">📄 Profile Page</a>
+                        {% if article_details.author.profile.your_website_url %}
+                            <a href="{{ article_details.author.profile.your_website_url }}" class="social-link">🌐 Website</a>
+                        {% endif %}
+                        {% if article_details.author.profile.facebook_url %}
+                            <a href="{{ article_details.author.profile.facebook_url }}" class="social-link">📘 Facebook</a>
+                        {% endif %}
+                        {% if article_details.author.profile.instagram_url %}
+                            <a href="{{ article_details.author.profile.instagram_url }}" class="social-link">📷 Instagram</a>
+                        {% endif %}
+                        {% if article_details.author.profile.twitter_url %}
+                            <a href="{{ article_details.author.profile.twitter_url }}" class="social-link">🐦 Twitter</a>
+                        {% endif %}
+                        {% if article_details.author.profile.github_url %}
+                            <a href="{{ article_details.author.profile.github_url }}" class="social-link">💻 GitHub</a>
+                        {% endif %}
+                    </div>
+                    <p class="author-bio">{{ article_details.author.profile.bio }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comments Section (Reddit-style Thread) -->
+        <div class="comments-section">
+            <h3 class="section-title">💬 Comments ({{ article_details.comments.all|length }})</h3>
+            <div class="comment-wrapper">
+                <a href="{% url 'add_comment' article_details.pk %}" class="comment-action-btn">
+                    💬 Add A Comment
+                </a>
+            </div>
+            
+            {% if not article_details.comments.all %}
+                <div class="no-comments card-style">
+                    <div class="no-comments-icon">💭</div>
+                    <strong>No comments yet...</strong>
+                    <p>Start a conversation here!</p>
+                </div>
+            {% else %}
+                <div class="comments-thread">
+                    {% for comment in article_details.comments.all %}
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <strong class="comment-author">{{ comment.name }}</strong>
+                                <span class="comment-date">{{ comment.date_added }}</span>
+                            </div>
+                            <div class="comment-body">
+                                {{ comment.body }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
     </div>
 
-
+    <style>
+        /* ============================================
+           REDDIT-STYLE ARTICLE PAGE - LIGHT BLUE PRIMARY
+           Like button (left) + Comment link (right) in one container
+        ============================================ */
+        
+        :root {
+            --reddit-bg: #DAE0E6;
+            --card-white: #FFFFFF;
+            --light-blue: #4F9AFF;
+            --light-blue-hover: #2A7FEA;
+            --text-dark: #1A1A1B;
+            --text-muted: #787C7E;
+            --border-light: #EDEFF1;
+            --vote-neutral: #878A8C;
+            --upvote-hover: #4F9AFF;
+            --downvote-hover: #7193ff;
+        }
+        
+        body {
+            background-color: var(--reddit-bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .article-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        /* Reddit-style Article Card */
+        .reddit-article-card {
+            background: var(--card-white);
+            border-radius: 16px;
+            display: flex;
+            gap: 1rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-light);
+            transition: box-shadow 0.2s;
+        }
+        
+        .reddit-article-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* Vote Sidebar */
+        .vote-sidebar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 40px;
+        }
+        
+        .vote-arrow {
+            font-size: 1.4rem;
+            line-height: 1;
+            color: var(--vote-neutral);
+            cursor: pointer;
+            transition: color 0.1s;
+            font-weight: 500;
+        }
+        
+        .vote-arrow.up:hover {
+            color: var(--upvote-hover);
+        }
+        
+        .vote-arrow.down:hover {
+            color: var(--downvote-hover);
+        }
+        
+        .vote-count {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        /* Main Content */
+        .article-main-content {
+            flex: 1;
+        }
+        
+        .post-meta-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+        }
+        
+        .category-tag {
+            background: #E5F0FF;
+            color: var(--light-blue);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .author-info strong {
+            color: var(--light-blue);
+            font-weight: 600;
+        }
+        
+        .action-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .edit-link, .delete-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            transition: all 0.1s;
+        }
+        
+        .edit-link:hover {
+            color: var(--light-blue);
+            background: #E5F0FF;
+        }
+        
+        .delete-link:hover {
+            color: #FF4500;
+            background: #FFF0ED;
+        }
+        
+        .article-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0.5rem 0 1rem 0;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+        }
+        
+        .article-image-wrapper {
+            margin: 1rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .article-image {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+        
+        .article-body {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+            margin: 1rem 0;
+        }
+        
+        .post-footer-info {
+            display: flex;
+            gap: 1rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border-light);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        /* Back Button */
+        .back-button-wrapper {
+            margin: 1rem 0;
+        }
+        
+        .back-home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #F0F2F5;
+            color: var(--text-dark);
+            padding: 0.5rem 1.2rem;
+            border-radius: 28px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.1s;
+        }
+        
+        .back-home-btn:hover {
+            background: var(--border-light);
+            color: var(--light-blue);
+        }
+        
+        /* ============================================
+           COMBINED ACTION BAR - Like (Left) + Comment (Right)
+        ============================================ */
+        .action-bar-container {
+            background: var(--card-white);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        /* Like Wrapper - Left Side */
+        .like-wrapper {
+            flex-shrink: 0;
+        }
+        
+        .like-form {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .like-btn {
+            background: var(--light-blue);
+            color: white;
+            border: none;
+            border-radius: 32px;
+            padding: 0.6rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .like-btn:hover {
+            background: var(--light-blue-hover);
+            transform: scale(1.02);
+        }
+        
+        .like-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        /* Comment Wrapper - Right Side */
+        .comment-wrapper {
+            flex-shrink: 0;
+        }
+        
+        .comment-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--card-white);
+            color: var(--light-blue);
+            padding: 0.6rem 1.3rem;
+            border-radius: 32px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.15s;
+            border: 2px solid var(--light-blue);
+        }
+        
+        .comment-action-btn:hover {
+            background: var(--light-blue);
+            color: white;
+        }
+        
+        /* Card Style Utility */
+        .card-style {
+            background: var(--card-white);
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Section Title */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light-blue);
+            display: inline-block;
+        }
+        
+        /* Author Profile */
+        .author-profile-card {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .author-avatar {
+            flex-shrink: 0;
+        }
+        
+        .profile-avatar-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--light-blue);
+        }
+        
+        .author-details {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.6rem;
+        }
+        
+        .author-social-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .profile-link, .social-link {
+            color: var(--light-blue);
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 16px;
+            background: #F0F2F5;
+            transition: all 0.1s;
+        }
+        
+        .profile-link:hover, .social-link:hover {
+            background: var(--light-blue);
+            color: white;
+        }
+        
+        .author-bio {
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-size: 0.85rem;
+        }
+        
+        /* Comments Section */
+        .comments-section {
+            margin: 2rem 0;
+        }
+        
+        .no-comments {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .no-comments-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .no-comments strong {
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        
+        .comments-thread {
+            margin: 1rem 0;
+        }
+        
+        .comment-item {
+            background: #F9F9FB;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--light-blue);
+            transition: transform 0.1s;
+        }
+        
+        .comment-item:hover {
+            background: #F5F7FA;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comment-author {
+            color: var(--light-blue);
+            font-size: 0.9rem;
+        }
+        
+        .comment-date {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+        
+        .comment-body {
+            color: var(--text-dark);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin: 0.5rem 0;
+        }
+        
+        .comment-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        .comment-vote, .comment-reply {
+            cursor: pointer;
+            transition: color 0.1s;
+        }
+        
+        .comment-vote:hover, .comment-reply:hover {
+            color: var(--light-blue);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .reddit-article-card {
+                flex-direction: column;
+            }
+            
+            .vote-sidebar {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 0.8rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid var(--border-light);
+            }
+            
+            .article-title {
+                font-size: 1.4rem;
+            }
+            
+            .author-profile-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .author-social-links {
+                justify-content: center;
+            }
+            
+            .post-meta-header {
+                gap: 0.4rem;
+            }
+            
+            .action-bar-container {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            
+            .like-form {
+                justify-content: center;
+            }
+            
+            .comment-wrapper {
+                text-align: center;
+            }
+        }
+    </style>
 {% endblock %}
