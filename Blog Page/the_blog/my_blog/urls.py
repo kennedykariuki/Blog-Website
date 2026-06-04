@@ -9,5 +9,6 @@ urlpatterns = [
     path("delete_post/<int:pk>/", views.delete_post, name="delete_post"),
     path("category/<str:cats>/", views.category , name = "category"),
     path("like/<int:pk>/", views.like_post , name="like_post"),
+    path("article_details/<int:pk>/add_comment/", views.add_comment , name= "add_comment")
     # path("category_list", views.category_list, name="category_list")
 ]

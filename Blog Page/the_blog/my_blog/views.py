@@ -2,9 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from my_blog.models import Article, Category , Profile
+from my_blog.models import Article, Category , Profile , Comment
 from members.models import Member
-from my_blog.forms import PostForm, UpdateForm
+from my_blog.forms import PostForm, UpdateForm, AddCommentsForm
 
 # Create your views here.
 
@@ -115,4 +115,23 @@ def like_post(request , pk):
 #         "cat_menu_list":cat_menu_list
 #     }
 #     return render(request, "category_list.html", context)
+
+def add_comment(request, pk):
+    comments = Comment.objects.all()
+    articles = get_object_or_404(Article, pk = pk)
+    if request.method == "POST":
+        form = AddCommentsForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = articles
+            comment.save()
+            return redirect("article_details", pk =pk)
+    else:
+        form = AddCommentsForm()
+    context = {
+        "comments":comments,
+        "articles":articles,
+        "form":form
+    }
+    return render(request, "add_comment.html", context)
 

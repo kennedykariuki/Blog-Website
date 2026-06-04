@@ -1,5 +1,5 @@
 from django import forms
-from my_blog.models import Article
+from my_blog.models import Article, Comment
 
 class PostForm(forms.ModelForm):
     class Meta:
@@ -35,3 +35,11 @@ class UpdateForm(forms.ModelForm):
             'body': forms.Textarea(attrs = { 'class' : 'form-control' }),
             'snippet': forms.Textarea(attrs = { 'class' : 'form-control' })
         }
+
+class AddCommentsForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = [
+            "name",
+            "body",
+        ]
